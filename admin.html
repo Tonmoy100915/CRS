@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Admin Login | PCIU Connect</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6">
+<section class="w-full max-w-md rounded-3xl border border-white/10 bg-white/10 backdrop-blur-xl p-8 shadow-2xl">
+<div class="text-center mb-8"><div class="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-cyan-500 text-3xl">🔐</div><h1 class="text-3xl font-bold">Admin Login</h1><p class="mt-2 text-sm text-slate-300">PCIU CSE Representatives</p></div>
+<form id="loginForm" class="space-y-4">
+<label class="block text-sm text-slate-300">Admin Email<input id="email" type="email" required autocomplete="username" class="mt-2 w-full rounded-xl p-3 text-slate-900" placeholder="admin@example.com" /></label>
+<label class="block text-sm text-slate-300">Password<input id="password" required type="password" autocomplete="current-password" class="mt-2 w-full rounded-xl p-3 text-slate-900" placeholder="Enter password" /></label>
+<button id="loginBtn" class="w-full rounded-xl bg-cyan-500 py-3 font-semibold hover:bg-cyan-400">Login to Admin Panel</button>
+<p id="error" class="hidden text-center text-sm text-rose-300"></p>
+</form>
+<a href="student.html" class="mt-6 block text-center text-sm text-cyan-300 hover:text-cyan-200">← Back to public directory</a>
+</section>
+<script>
+const SUPABASE_URL='https://blgwenidrgwnyjwwslyp.supabase.co';
+const SUPABASE_KEY='sb_publishable_dkOlQAul0aKideA11XOb2w_aI1Qlk17';
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const form=document.getElementById('loginForm'), errorBox=document.getElementById('error'), btn=document.getElementById('loginBtn');
+form.addEventListener('submit',async e=>{
+ e.preventDefault(); errorBox.classList.add('hidden'); btn.disabled=true; btn.textContent='Checking...';
+ const email=document.getElementById('email').value.trim(), password=document.getElementById('password').value;
+ try{
+  const {data,error}=await client.auth.signInWithPassword({email,password});
+  if(error) throw error;
+  const {data:admin,error:adminError}=await client.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle();
+  if(adminError||!admin) { await client.auth.signOut(); localStorage.removeItem('pciu_admin_authenticated'); throw new Error('This account is not authorized as an admin.'); }
+  localStorage.setItem('pciu_admin_authenticated','true'); location.href='index.html';
+ }catch(err){ errorBox.textContent=err.message||'Login failed'; errorBox.classList.remove('hidden'); }
+ finally{btn.disabled=false;btn.textContent='Login to Admin Panel';}
+});
+</script>
+</body></html>
